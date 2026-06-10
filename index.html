@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trainingslager – Abstimmung</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0f0f0f;
+    color: #e8e8e8;
+    font-family: -apple-system, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 64px;
+  }
+  .club-badge {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 32px;
+  }
+  .badge-circle {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; color: #0f0f0f;
+    flex-shrink: 0;
+  }
+  .club-name {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #888;
+  }
+  .card {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 16px;
+    padding: 28px 24px;
+    width: 100%; max-width: 480px;
+  }
+  .question-block { display: none; flex-direction: column; gap: 16px; }
+  .question-block.active { display: flex; }
+  .question-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.15em;
+    text-transform: uppercase; color: #555;
+  }
+  .question-text { font-size: 16px; line-height: 1.6; color: #e0e0e0; }
+  .question-text strong { color: #fff; }
+  .btn-group { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 1.5px solid #333;
+    background: #222;
+    color: #ccc;
+    font-size: 15px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    width: 100%;
+  }
+  .choice-btn:hover { border-color: #555; background: #2a2a2a; color: #fff; }
+  .choice-btn.selected { border-color: #fff; background: #fff; color: #0f0f0f; font-weight: 600; }
+  .choice-btn.selected-nein { border-color: #c0392b; background: #c0392b; color: #fff; font-weight: 600; }
+  .text-input {
+    width: 100%; padding: 13px 16px;
+    border-radius: 10px; border: 1.5px solid #333;
+    background: #222; color: #e0e0e0;
+    font-size: 15px; outline: none;
+    transition: border 0.15s;
+  }
+  .text-input:focus { border-color: #666; }
+  .text-input.error { border-color: #c0392b; }
+  .error-msg { font-size: 13px; color: #e74c3c; display: none; }
+  .submit-btn {
+    padding: 15px; border-radius: 10px; border: none;
+    background: #fff; color: #0f0f0f;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer; width: 100%; margin-top: 8px;
+    transition: opacity 0.15s;
+  }
+  .submit-btn:hover { opacity: 0.85; }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .divider { height: 1px; background: #222; margin: 4px 0; }
+  .thankyou {
+    text-align: center;
+    display: none; flex-direction: column; align-items: center; gap: 16px;
+    padding: 16px 0;
+  }
+  .thankyou.show { display: flex; }
+  .checkmark {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: #1e3a1e; color: #4caf50;
+    font-size: 30px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thankyou h2 { font-size: 22px; color: #fff; }
+  .thankyou p { color: #777; font-size: 14px; }
+  .spinner {
+    display: none; width: 20px; height: 20px;
+    border: 2px solid #555; border-top-color: #0f0f0f;
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+    margin: 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .fade-in { animation: fadeUp 0.25s ease; }
+</style>
+</head>
+<body>
+
+<div class="club-badge">
+  <div class="badge-circle">SP</div>
+  <div class="club-name">SV Preußen von 1909 Reinfeld</div>
+</div>
+
+<div class="card" id="mainCard">
+
+  <!-- Step 0: Name -->
+  <div class="question-block active" id="step0">
+    <div class="question-label">Trainingslager – Abstimmung</div>
+    <p class="question-text">Bitte gib zuerst deinen Namen ein:</p>
+    <input type="text" class="text-input" id="nameInput" placeholder="Vor- und Nachname" />
+    <p class="error-msg" id="nameError">Bitte gib deinen Namen ein.</p>
+    <button class="submit-btn" onclick="handleName()">Weiter →</button>
+  </div>
+
+  <!-- Step 1: Bereit zu zahlen? -->
+  <div class="question-block" id="step1">
+    <div class="question-label">Trainingslager – Abstimmung</div>
+    <p class="question-text">
+      Wir planen ein Trainingslager! 🏕️<br><br>
+      Bist du bereit, einen eigenen Anteil von <strong>120 €</strong> zu zahlen?
+    </p>
+    <div class="btn-group">
+      <button class="choice-btn" id="btn-ja160" onclick="handleBereit('ja')">✅ Ja, ich zahle 120 €</button>
+      <button class="choice-btn" id="btn-nein160" onclick="handleBereit('nein')">Nein</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Trotzdem mit? -->
+  <div class="question-block" id="step2">
+    <div class="divider"></div>
+    <p class="question-text">Möchtest du trotzdem mit zum Trainingslager?</p>
+    <div class="btn-group">
+      <button class="choice-btn" id="btn-jaMit" onclick="handleMoechte('ja')">✅ Ja, ich möchte mit</button>
+      <button class="choice-btn" id="btn-neinMit" onclick="handleMoechte('nein')">❌ Nein, ich komme nicht</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Eigenanteil -->
+  <div class="question-block" id="step3">
+    <div class="divider"></div>
+    <p class="question-text">Was kannst du an Eigenanteil leisten?</p>
+    <input type="text" class="text-input" id="eigenanteilInput" placeholder="z. B. 80 € oder 100 €" />
+    <p class="error-msg" id="eigenanteilError">Bitte gib einen Betrag ein.</p>
+  </div>
+
+  <!-- Submit -->
+  <div id="submitArea" style="display:none; margin-top: 8px;">
+    <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">
+      <span id="submitText">Abstimmen →</span>
+      <div class="spinner" id="submitSpinner"></div>
+    </button>
+  </div>
+
+  <!-- Thank you -->
+  <div class="thankyou" id="thankyou">
+    <div class="checkmark">✓</div>
+    <h2>Danke, <span id="thankName"></span>!</h2>
+    <p>Deine Antwort wurde gespeichert.</p>
+  </div>
+
+</div>
+
+<script>
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwCm6qPj_TeyS7PupPioxRER8ey33Z5IltwjUHSsdRjH8TSQFdEkgmEld3fPgNM1YZkwQ/exec';
+
+  let state = { name: '', bereitZahlen: null, moechteWith: null };
+
+  function handleName() {
+    const val = document.getElementById('nameInput').value.trim();
+    if (!val) {
+      document.getElementById('nameInput').classList.add('error');
+      document.getElementById('nameError').style.display = 'block';
+      return;
+    }
+    state.name = val;
+    hide('step0');
+    show('step1');
+  }
+
+  function handleBereit(val) {
+    state.bereitZahlen = val;
+    state.moechteWith = null;
+    document.getElementById('btn-ja160').className = 'choice-btn' + (val === 'ja' ? ' selected' : '');
+    document.getElementById('btn-nein160').className = 'choice-btn' + (val === 'nein' ? ' selected' : '');
+    if (val === 'ja') {
+      hide('step2'); hide('step3');
+      show('submitArea');
+    } else {
+      show('step2');
+      hide('step3'); hide('submitArea');
+      document.getElementById('btn-jaMit').className = 'choice-btn';
+      document.getElementById('btn-neinMit').className = 'choice-btn';
+    }
+  }
+
+  function handleMoechte(val) {
+    state.moechteWith = val;
+    document.getElementById('btn-jaMit').className = 'choice-btn' + (val === 'ja' ? ' selected' : '');
+    document.getElementById('btn-neinMit').className = 'choice-btn' + (val === 'nein' ? ' selected-nein' : '');
+    if (val === 'ja') { show('step3'); } else { hide('step3'); }
+    show('submitArea');
+  }
+
+  function handleSubmit() {
+    if (state.bereitZahlen === 'nein' && state.moechteWith === 'ja') {
+      const val = document.getElementById('eigenanteilInput').value.trim();
+      if (!val) {
+        document.getElementById('eigenanteilInput').classList.add('error');
+        document.getElementById('eigenanteilError').style.display = 'block';
+        return;
+      }
+    }
+
+    const eigenanteil = state.bereitZahlen === 'ja' ? '120 €'
+      : state.moechteWith === 'ja' ? document.getElementById('eigenanteilInput').value.trim()
+      : '-';
+
+    const payload = {
+      name: state.name,
+      bereitZahlen: state.bereitZahlen === 'ja' ? 'Ja (120 €)' : 'Nein',
+      moechteWith: state.bereitZahlen === 'ja' ? 'Ja' : (state.moechteWith === 'ja' ? 'Ja' : 'Nein'),
+      eigenanteil: eigenanteil
+    };
+
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('submitText').style.display = 'none';
+    document.getElementById('submitSpinner').style.display = 'block';
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(() => showThankyou()).catch(() => showThankyou());
+  }
+
+  function showThankyou() {
+    ['step0','step1','step2','step3','submitArea'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById('thankName').textContent = state.name.split(' ')[0];
+    document.getElementById('thankyou').classList.add('show');
+  }
+
+  function show(id) { document.getElementById(id).style.display = 'flex'; }
+  function hide(id) { document.getElementById(id).style.display = 'none'; }
+
+  document.getElementById('nameInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleName();
+  });
+</script>
+</body>
+</html>
